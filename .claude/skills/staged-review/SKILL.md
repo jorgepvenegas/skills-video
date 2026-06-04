@@ -29,4 +29,7 @@ For each finding, cite the file and line and give a one-line fix suggestion.
 
 End with a one-line verdict: **Safe to commit**, **Commit with minor fixes**, or **Hold — fix first**.
 
+Then print exactly one final line, on its own, in this exact format:
+`VERDICT: PASS` if the staged changes are safe to commit, or `VERDICT: HOLD` if they should be fixed first.
+
 Be concise. Review only what's staged.

@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Auto-review staged changes with Claude before every commit.
+# Enable once with:  git config core.hooksPath .githooks
+
+# Nothing staged? Get out of the way.
+if git diff --cached --quiet; then
+  exit 0
+fi
+
+echo "Running staged-review on your staged changes…"
+
+# Headless review. --allowedTools restricts Claude to reading git diffs only,
+# so the hook can't run anything destructive. --model keeps it fast/cheap.
+review=$(claude -p "/staged-review" \
+  --model sonnet \
+  --allowedTools "Bash(git diff:*)" "Read" \
+  2>/dev/null)
+
+echo "$review"
+
+# The skill prints `VERDICT: HOLD` when changes should not ship.
+if printf '%s' "$review" | grep -q "VERDICT: HOLD"; then
+  echo
+  echo "✗ Commit blocked by staged-review. Fix the issues above,"
+  echo "  or bypass intentionally with:  git commit --no-verify"
+  exit 1
+fi
+
+echo "✓ staged-review passed."
+exit 0
